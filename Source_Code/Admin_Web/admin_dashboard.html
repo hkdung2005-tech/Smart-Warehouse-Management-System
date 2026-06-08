@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WMS Admin Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            height: 100vh;
+            background-color: #343a40;
+            color: white;
+            position: fixed;
+            width: 250px;
+            transition: 0.3s;
+            z-index: 1000;
+        }
+
+        .sidebar .nav-link {
+            color: #c2c7d0;
+            margin: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            transition: 0.3s;
+        }
+
+        #login-section {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #121212;
+        }
+
+        .login-card {
+            background: #1e1e1e;
+            padding: 40px;
+            border-radius: 10px;
+            width: 400px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            color: white;
+        }
+
+        .login-card input {
+            background: #2c2c2c;
+            color: white;
+            border: none;
+        }
+
+        .login-card input:focus {
+            background: #3c3c3c;
+            color: #deff9a;
+            box-shadow: none;
+            border: 1px solid #deff9a;
+        }
+
+        .btn-custom {
+            background-color: #deff9a;
+            color: black;
+            font-weight: bold;
+        }
+
+        .btn-custom:hover {
+            background-color: #c5e67a;
+        }
+
+        .card {
+            box-shadow: 0 0 1px rgba(0, 0, 0, .125), 0 1px 3px rgba(0, 0, 0, .2);
+            border: none;
+            border-radius: 8px;
+        }
+
+        .table-responsive {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="login-section">
+        <div class="login-card">
+            <h3 class="text-center mb-4"><i class="fas fa-boxes text-warning"></i> WMS SYSTEM</h3>
+            <div id="login-error" class="alert alert-danger hidden"></div>
+            <input type="text" id="username" class="form-control mb-3" placeholder="Tài khoản admin">
+            <input type="password" id="password" class="form-control mb-4" placeholder="Mật khẩu">
+            <button class="btn btn-custom w-100" onclick="login()">ĐĂNG NHẬP ADMIN</button>
+        </div>
+    </div>
+
+    <div id="app-section" class="hidden">
+        <div class="sidebar d-flex flex-column">
+            <div class="p-3 text-center border-bottom border-secondary">
+                <h4 class="text-warning fw-bold">WMS ADMIN</h4>
+                <small id="admin-name" class="text-light"></small>
+            </div>
+            <ul class="nav flex-column mt-3">
+                <li class="nav-item"><a class="nav-link active" onclick="switchTab('dashboard')"><i
+                            class="fas fa-tachometer-alt me-2"></i> Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" onclick="switchTab('users')"><i class="fas fa-users me-2"></i>
+                        QL Người dùng & Vai trò</a></li>
+                <li class="nav-item"><a class="nav-link" onclick="switchTab('products')"><i
+                            class="fas fa-tags me-2"></i> Danh mục Sản phẩm</a></li>
+                <li class="nav-item"><a class="nav-link" onclick="switchTab('locations')"><i
+                            class="fas fa-map-marker-alt me-2"></i> Danh mục Kệ hàng</a></li>
+                <li class="nav-item"><a class="nav-link" onclick="switchTab('auditlogs')"><i
+                            class="fas fa-history me-2"></i> Audit Logs</a></li>
+            </ul>
+            <button class="btn btn-danger m-3 mt-auto" onclick="logout()">Đăng xuất</button>
+        </div>
+
+        <div class="main-content">
+            <div class="d-flex justify-content-between mb-4">
+                <h2 id="page-title" class="fw-bold">Dashboard Thống Kê</h2>
+                <button class="btn btn-primary hidden" id="btnAdd" onclick="openAddModal()"><i class="fas fa-plus"></i>
+                    Thêm Mới</button>
+            </div>
+
+            <div id="tab-dashboard" class="row">
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-primary text-white p-3 shadow-sm border-0">
+                        <h6><i class="fas fa-users"></i> Tổng Nhân sự</h6>
+                        <h2 id="stat-users">0</h2>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-success text-white p-3 shadow-sm border-0">
+                        <h6><i class="fas fa-tags"></i> Danh mục SP</h6>
+                        <h2 id="stat-products">0</h2>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-info text-white p-3 shadow-sm border-0">
+                        <h6><i class="fas fa-map-marker-alt"></i> Tổng Kệ hàng</h6>
+                        <h2 id="stat-locations">0</h2>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-warning text-dark p-3 shadow-sm border-0" onclick="openInventoryModal()" style="cursor: pointer; transition: 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        <h6><i class="fas fa-box-open"></i> Tổng Tồn Kho (SP)</h6>
+                        <h2 id="stat-inventory">0</h2>
+                        <small>Bấm để xem chi tiết <i class="fas fa-arrow-circle-right"></i></small>
+                    </div>
+                </div>
+
+                <div class="col-12 mt-4">
+                    <div class="card shadow-sm border-0 p-3">
+                        <h5 class="fw-bold text-danger mb-3">
+                            <i class="fas fa-exclamation-triangle"></i> CẢNH BÁO FEFO: HÀNG SẮP HẾT HẠN (DƯỚI 90 NGÀY)
+                        </h5>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover align-middle">
+                                <thead class="table-danger">
+                                    <tr>
+                                        <th>Sản phẩm</th>
+                                        <th>Mã Kệ</th>
+                                        <th>Lô (Lot)</th>
+                                        <th>Tồn kho</th>
+                                        <th>Ngày hết hạn</th>
+                                        <th>Trạng thái</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fefo-table-body">
+                                    <tr><td colspan="6" class="text-center text-muted">Đang phân tích dữ liệu...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-list" class="hidden table-responsive">
+                <div class="mb-3">
+                    <input type="text" id="searchInput" class="form-control"
+                        placeholder="🔍 Nhập từ khóa để lọc dữ liệu trong bảng (Tên, Mã, Trạng thái...)"
+                        onkeyup="filterTable()">
+                </div>
+                <table class="table table-hover align-middle" id="dataTable">
+                    <thead class="table-dark" id="table-head"></thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="dynamicModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Thêm Mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modalBody"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-primary" onclick="submitForm()">Lưu Dữ Liệu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="inventoryModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-boxes"></i> Chi Tiết Tồn Kho</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th>Vị trí / Lô hàng</th>
+                                <th>Số lượng</th>
+                                <th>Hạn sử dụng</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table-body">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "http://localhost:5240/api";
+        let currentAdmin = null;
+        let currentTab = 'dashboard';
+        const dynamicModal = new bootstrap.Modal(document.getElementById('dynamicModal'));
+        const inventoryModal = new bootstrap.Modal(document.getElementById('inventoryModal'));
+
+        // ================= ĐĂNG NHẬP =================
+        async function login() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            try {
+                const res = await fetch(`${API_BASE}/Auth/Login`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: u, password: p })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.role !== 'Admin' && data.role !== 0) return alert("Bạn không có quyền Admin!");
+                    currentAdmin = data;
+                    localStorage.setItem('wmsAdmin', JSON.stringify(data));
+                    initApp();
+                } else alert("Sai tài khoản/mật khẩu!");
+            } catch { alert("Lỗi Server!"); }
+        }
+
+        function logout() { localStorage.removeItem('wmsAdmin'); location.reload(); }
+
+        window.onload = () => {
+            const saved = localStorage.getItem('wmsAdmin');
+            if (saved) { currentAdmin = JSON.parse(saved); initApp(); }
+        }
+
+        function initApp() {
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('app-section').classList.remove('hidden');
+            document.getElementById('admin-name').innerText = `Admin: ${currentAdmin.fullName}`;
+            switchTab('dashboard');
+        }
+
+        // ================= TÌM KIẾM / LỌC BẢNG =================
+        function filterTable() {
+            const input = document.getElementById("searchInput").value.toLowerCase();
+            const trs = document.getElementById("table-body").getElementsByTagName("tr");
+            for (let i = 0; i < trs.length; i++) {
+                trs[i].style.display = trs[i].innerText.toLowerCase().includes(input) ? "" : "none";
+            }
+        }
+
+        // ================= CHUYỂN TAB =================
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.nav-link').forEach(e => e.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            document.getElementById('tab-dashboard').classList.add('hidden');
+            document.getElementById('tab-list').classList.add('hidden');
+            document.getElementById('btnAdd').classList.add('hidden');
+            document.getElementById("searchInput").value = ""; 
+
+            const title = document.getElementById('page-title');
+            if (tab === 'dashboard') {
+                title.innerText = "Dashboard Thống Kê";
+                document.getElementById('tab-dashboard').classList.remove('hidden');
+                loadDashboard();
+            } else {
+                document.getElementById('tab-list').classList.remove('hidden');
+                if (tab !== 'auditlogs') document.getElementById('btnAdd').classList.remove('hidden');
+
+                if (tab === 'users') { title.innerText = "Quản lý Người dùng & Vai trò"; loadData('Users'); }
+                else if (tab === 'products') { title.innerText = "Danh mục Sản phẩm"; loadData('Products'); }
+                else if (tab === 'locations') { title.innerText = "Danh mục Kệ hàng"; loadData('Locations'); }
+                else if (tab === 'auditlogs') { title.innerText = "Nhật ký hệ thống (Audit Logs)"; loadData('AuditLogs'); }
+            }
+        }
+
+        // ================= LOAD DASHBOARD & FEFO =================
+        async function loadDashboard() {
+            try {
+                const [u, p, l, inv, fefo] = await Promise.all([
+                    fetch(`${API_BASE}/Users`), 
+                    fetch(`${API_BASE}/Products`), 
+                    fetch(`${API_BASE}/Locations`),
+                    fetch(`${API_BASE}/Inventory`),
+                    fetch(`${API_BASE}/Inventory/FEFO-View`)
+                ]);
+
+                document.getElementById('stat-users').innerText = (await u.json()).length || 0;
+                document.getElementById('stat-products').innerText = (await p.json()).length || 0;
+                document.getElementById('stat-locations').innerText = (await l.json()).length || 0;
+
+                const inventoryData = await inv.json();
+                let totalStock = 0;
+                inventoryData.forEach(item => totalStock += item.quantity);
+                document.getElementById('stat-inventory').innerText = totalStock.toLocaleString('vi-VN');
+
+                const fefoData = await fefo.json();
+                let fefoHtml = '';
+                
+                const warningItems = fefoData
+                    .filter(x => x.daysToExpiry <= 90)
+                    .sort((a, b) => a.daysToExpiry - b.daysToExpiry);
+
+                if (warningItems.length === 0) {
+                    fefoHtml = '<tr><td colspan="6" class="text-center text-success fw-bold py-3"><i class="fas fa-check-circle"></i> Tuyệt vời! Hiện tại không có mặt hàng nào sắp hết hạn trong kho.</td></tr>';
+                } else {
+                    warningItems.forEach(item => {
+                        let badgeClass = item.daysToExpiry < 30 ? 'bg-danger' : 'bg-warning text-dark';
+                        let dateFormatted = new Date(item.expiryDate).toLocaleDateString('vi-VN');
+                        
+                        fefoHtml += `<tr>
+                            <td><b>${item.productName}</b></td>
+                            <td><span class="badge bg-secondary">${item.locationCode}</span></td>
+                            <td>${item.lotNumber}</td>
+                            <td class="fw-bold">${item.quantity}</td>
+                            <td>${dateFormatted}</td>
+                            <td><span class="badge ${badgeClass}">Còn ${item.daysToExpiry} ngày</span></td>
+                        </tr>`;
+                    });
+                }
+                document.getElementById('fefo-table-body').innerHTML = fefoHtml;
+
+            } catch (e) {
+                console.error(e);
+                document.getElementById('fefo-table-body').innerHTML = '<tr><td colspan="6" class="text-danger text-center">Lỗi kết nối Server khi tải Dashboard!</td></tr>';
+            }
+        }
+
+        // ================= XEM CHI TIẾT TỒN KHO (POPUP) =================
+        async function openInventoryModal() {
+            document.getElementById('inventory-table-body').innerHTML = '<tr><td colspan="4" class="text-center py-4">Đang tải dữ liệu từ kho...</td></tr>';
+            inventoryModal.show();
+
+            try {
+                const res = await fetch(`${API_BASE}/Inventory/FEFO-View`);
+                const data = await res.json();
+                
+                let html = '';
+                if(data.length === 0) {
+                    html = '<tr><td colspan="4" class="text-center text-muted py-4">Kho đang trống</td></tr>';
+                } else {
+                    data.forEach(item => {
+                        let dateFormatted = new Date(item.expiryDate).toLocaleDateString('vi-VN');
+                        let colorClass = item.daysToExpiry < 30 ? 'text-danger' : 'text-success';
+                        
+                        html += `<tr>
+                            <td><b>${item.productName}</b></td>
+                            <td>
+                                <div><i class="fas fa-map-marker-alt text-primary"></i> Kệ: ${item.locationCode}</div>
+                                <div><i class="fas fa-qrcode" style="color: #6f42c1;"></i> Lô: ${item.lotNumber}</div>
+                            </td>
+                            <td><span class="badge bg-warning text-dark fs-6">SL: ${item.quantity}</span></td>
+                            <td>
+                                <div><i class="far fa-calendar-alt"></i> HSD: ${dateFormatted}</div>
+                                <small class="fw-bold ${colorClass}">Còn ${item.daysToExpiry} ngày</small>
+                            </td>
+                        </tr>`;
+                    });
+                }
+                document.getElementById('inventory-table-body').innerHTML = html;
+            } catch (e) {
+                document.getElementById('inventory-table-body').innerHTML = '<tr><td colspan="4" class="text-danger text-center py-4">Lỗi kết nối Server!</td></tr>';
+            }
+        }
+
+        // ================= TẢI VÀ RENDER DỮ LIỆU BẢNG =================
+        async function loadData(endpoint) {
+            document.getElementById('table-body').innerHTML = '<tr><td colspan="10">Đang tải dữ liệu...</td></tr>';
+            try {
+                const res = await fetch(`${API_BASE}/${endpoint}`);
+                const data = await res.json();
+                let html = '';
+
+                if (endpoint === 'Users') {
+                    document.getElementById('table-head').innerHTML = '<tr><th>Tài khoản</th><th>Tên</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr>';
+                    data.forEach(d => {
+                        let roleText = (d.role === 0 || d.role === 'Admin') ? 'Admin' : ((d.role === 1 || d.role === 'Manager') ? 'Manager' : 'Staff');
+                        let btn = "";
+                        
+                        if (roleText === 'Admin') {
+                            btn = `<button class="btn btn-sm btn-secondary" disabled><i class="fas fa-shield-alt"></i> Không thể khóa</button>`;
+                        } else {
+                            btn = d.isActive ? `<button class="btn btn-sm btn-danger" onclick="toggleStatus('Users', ${d.userId}, false)"><i class="fas fa-user-lock"></i> Khóa</button>`
+                                : `<button class="btn btn-sm btn-success" onclick="toggleStatus('Users', ${d.userId}, true)"><i class="fas fa-user-check"></i> Mở Khóa</button>`;
+                        }
+                        html += `<tr><td>${d.username}</td><td>${d.fullName}</td><td><span class="badge bg-primary">${roleText}</span></td><td>${d.isActive ? '<span class="badge bg-success">Hoạt động</span>' : '<span class="badge bg-secondary">Khóa</span>'}</td><td>${btn}</td></tr>`;
+                    });
+                } else if (endpoint === 'Products') {
+                    document.getElementById('table-head').innerHTML = '<tr><th>SKU</th><th>Tên SP</th><th>Barcode</th><th>Trạng thái</th><th>Thao tác</th></tr>';
+                    data.forEach(d => {
+                        let btn = d.isActive ? `<button class="btn btn-sm btn-danger" onclick="toggleStatus('Products', ${d.productId}, false)"><i class="fas fa-lock"></i> Khóa</button>`
+                            : `<button class="btn btn-sm btn-success" onclick="toggleStatus('Products', ${d.productId}, true)"><i class="fas fa-unlock"></i> Mở khóa</button>`;
+                        html += `<tr><td>${d.skuCode}</td><td>${d.productName}</td><td>${d.barcode}</td><td>${d.isActive ? '<span class="text-success fw-bold">Giao dịch</span>' : '<span class="text-danger fw-bold">Ngưng GD</span>'}</td><td>${btn}</td></tr>`;
+                    });
+                } else if (endpoint === 'Locations') {
+                    document.getElementById('table-head').innerHTML = '<tr><th>Mã Kệ</th><th>Vị trí</th><th>Sức chứa</th><th>Trạng thái</th><th>Thao tác</th></tr>';
+                    data.forEach(d => {
+                        let btn = d.isActive ? `<button class="btn btn-sm btn-danger" onclick="toggleStatus('Locations', ${d.locationId}, false)"><i class="fas fa-lock"></i> Đóng băng</button>`
+                            : `<button class="btn btn-sm btn-success" onclick="toggleStatus('Locations', ${d.locationId}, true)"><i class="fas fa-unlock"></i> Mở lại</button>`;
+                        html += `<tr><td><b>${d.locationCode}</b></td><td>Z:${d.zone}-A:${d.aisle}-T:${d.level}</td><td>${d.maxCapacity}</td><td>${d.isActive ? '<span class="text-success fw-bold">Sẵn sàng</span>' : '<span class="text-danger fw-bold">Đóng băng</span>'}</td><td>${btn}</td></tr>`;
+                    });
+                } else if (endpoint === 'AuditLogs') {
+                    document.getElementById('table-head').innerHTML = '<tr><th>Ngày giờ</th><th>Mã Sự kiện</th><th>Chi tiết nhật ký</th></tr>';
+                    data.forEach(d => html += `<tr><td>${d.thời_Gian || d.timestamp || ''}</td><td><span class="badge bg-dark">${d.mã_Sự_Kiện || d.eventCode}</span></td><td>${d.ghi_Chú || d.notes}</td></tr>`);
+                }
+                document.getElementById('table-body').innerHTML = html;
+            } catch (e) {
+                document.getElementById('table-body').innerHTML = '<tr><td colspan="10" class="text-danger">Lỗi kết nối Server!</td></tr>';
+            }
+        }
+
+        // ================= KHÓA / MỞ KHÓA =================
+        async function toggleStatus(type, id, newStatus) {
+            if (!confirm(`Bạn có chắc chắn muốn ${newStatus ? 'MỞ KHÓA' : 'KHÓA (Làm mất hiệu lực)'} mục này?`)) return;
+            try {
+                const res = await fetch(`${API_BASE}/${type}/${id}/UpdateStatus?adminId=${currentAdmin.userId}&isActive=${newStatus}`, { method: 'PUT' });
+                if (res.ok) {
+                    alert("✅ Cập nhật trạng thái thành công!");
+                    loadData(type);
+                } else {
+                    const msg = await parseError(res);
+                    alert(`❌ Lỗi: ${msg}`);
+                }
+            } catch (e) { alert("Lỗi kết nối tới Server!"); }
+        }
+
+        // ================= XỬ LÝ LỖI =================
+        async function parseError(res) {
+            try {
+                const errData = await res.json();
+                let errMsg = "Dữ liệu không hợp lệ:\n";
+                if (errData.errors) {
+                    for (let key in errData.errors) { errMsg += `- ${errData.errors[key].join(', ')}\n`; }
+                    return errMsg;
+                } else if (errData.message) return errData.message;
+                return JSON.stringify(errData);
+            } catch {
+                return await res.text();
+            }
+        }
+
+        // ================= THÊM MỚI DỮ LIỆU =================
+        function openAddModal() {
+            let html = '';
+            if (currentTab === 'users') {
+                document.getElementById('modalTitle').innerText = "Thêm Nhân Sự";
+                html = `<input id="f_user" class="form-control mb-2" placeholder="Tên đăng nhập">
+                        <input id="f_pass" class="form-control mb-2" placeholder="Mật khẩu" type="password">
+                        <input id="f_name" class="form-control mb-2" placeholder="Họ và Tên">
+                        <select id="f_role" class="form-select"><option value="1">Manager</option><option value="2">Staff</option></select>`;
+            } else if (currentTab === 'products') {
+                document.getElementById('modalTitle').innerText = "Thêm Sản Phẩm";
+                html = `<input id="f_sku" class="form-control mb-2" placeholder="Mã SKU (VD: SP01)">
+                        <input id="f_pname" class="form-control mb-2" placeholder="Tên sản phẩm">
+                        <input id="f_bar" class="form-control mb-2" placeholder="Barcode">
+                        <input id="f_unit" class="form-control mb-2" placeholder="ĐVT (Gói, Hộp)">
+                        <input id="f_shelf" type="number" class="form-control mb-2" placeholder="Số ngày HSD tối thiểu">`;
+            } else if (currentTab === 'locations') {
+                document.getElementById('modalTitle').innerText = "Thêm Kệ Hàng";
+                html = `<input id="f_lcode" class="form-control mb-2" placeholder="Mã Kệ (VD: LOC-A1)">
+                        <input id="f_zone" class="form-control mb-2" placeholder="Khu vực (Zone)">
+                        <input id="f_aisle" class="form-control mb-2" placeholder="Dãy (Aisle)">
+                        <input id="f_level" type="text" class="form-control mb-2" placeholder="Tầng (Level) - VD: Tầng 1">
+                        <input id="f_lbar" class="form-control mb-2" placeholder="Barcode kệ">
+                        <input id="f_cap" type="number" class="form-control mb-2" placeholder="Sức chứa tối đa">`;
+            }
+            document.getElementById('modalBody').innerHTML = html;
+            dynamicModal.show();
+        }
+
+        async function submitForm() {
+            let endpoint = '', payload = {};
+            if (currentTab === 'users') {
+                endpoint = `Users/Create?adminId=${currentAdmin.userId}`;
+                payload = { username: document.getElementById('f_user').value, password: document.getElementById('f_pass').value, fullName: document.getElementById('f_name').value, role: parseInt(document.getElementById('f_role').value), isActive: true };
+            } else if (currentTab === 'products') {
+                endpoint = `Products?adminId=${currentAdmin.userId}`;
+                payload = { skuCode: document.getElementById('f_sku').value, productName: document.getElementById('f_pname').value, barcode: document.getElementById('f_bar').value, unitOfMeasure: document.getElementById('f_unit').value, minShelfLifeDays: parseInt(document.getElementById('f_shelf').value || 0), isActive: true };
+            } else if (currentTab === 'locations') {
+                endpoint = `Locations?adminId=${currentAdmin.userId}`;
+                payload = { locationCode: document.getElementById('f_lcode').value, zone: document.getElementById('f_zone').value, aisle: document.getElementById('f_aisle').value, col: "1", level: document.getElementById('f_level').value.toString(), barcode: document.getElementById('f_lbar').value, maxCapacity: parseInt(document.getElementById('f_cap').value || 100), isActive: true, isFrozen: false };
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (res.ok) {
+                    alert("✅ Thêm dữ liệu thành công!");
+                    dynamicModal.hide();
+                    loadData(currentTab === 'users' ? 'Users' : currentTab === 'products' ? 'Products' : 'Locations');
+                }
+                else {
+                    const msg = await parseError(res);
+                    alert(`❌ Lỗi: ${msg}`);
+                }
+            } catch (e) { alert("Lỗi kết nối Server!"); }
+        }
+    </script>
+</body>
+
+</html>
